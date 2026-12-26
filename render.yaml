@@ -47,7 +47,7 @@ services:
       - key: OFFRAMP
         value: testanchor
       - key: CORS_ORIGINS
-        value: https://quay-web.vercel.app
+        value: https://quay-web.vercel.app,https://quay-test.vercel.app
       - key: DEFAULT_SELLER_WALLET
         value: GBMDH3QWSD74ILWD2ZVFOAOCMVRNPNGAHN557WA4KABLI5IFN2XYLMGY
       # HOME_DOMAIN is intentionally NOT declared here. env.ts derives it from
