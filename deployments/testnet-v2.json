@@ -25,8 +25,8 @@
   "deployedAt": "2026-12-24T22:34:18.142Z",
   "proof": {
     "deployTx": "b80f461b5106d47fd85acf263e72702468444f4448a91f4e5b2efe4c70b69a96",
-    "register": "1ff84a7e53bcc7ae089bb12a30d249607f0c3d08b9aad740efdb52fe831a13b8",
-    "arrive": null,
+    "register": "b4ae577bede787670c04773d663d46f20d9c7c996132fb85196b97896f83ece5",
+    "arrive": "06432a82f1342f35d346b20d37f3483968788bbbac333ee4823e69f04d1c3fd6",
     "pay": "cfa523b0f2366bdbea89f1b563e10aaff8858e2ac46244dbd95bd01c725e8235",
     "accept": "2dcc3b53e2eaec25a43d47edf1130e5b15ddf18c0f7fcfed7c9ec804e94195bb",
     "refund": "5e6bbb848cac1352ec227d09b6cb36b956c846f8f176c7b02cc61a97898d39f2",

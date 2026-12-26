@@ -73,9 +73,22 @@ Deployed at `CAZYU2RWUUJ24US3JKYB2WUHL7YVMAAFKJVEBINQ7A2X3QSFHPXLUO4F`, recorded
 | Buyer confirms with an EVM signature | [`13eca0c9`](https://stellar.expert/explorer/testnet/tx/13eca0c919f12fabcf4d218d8558056be47209f49840cea86ccd98ad533ec7cb) |
 | Buyer disputes with an EVM signature | [`e9caa096`](https://stellar.expert/explorer/testnet/tx/e9caa09637bdab8fa812425b9897eaeb72d3ce59a0d2ad5eca2ca10ed6162679) |
 | Referee splits it: 2 USDC to Arc, 1 to the seller | [`26e95a87`](https://stellar.expert/explorer/testnet/tx/26e95a87ec58211d726e1dc1db84bca23b7ac940f3b3fe27916986cde29e4352) |
-| Terms registered for a payment from another chain | [`1ff84a7e`](https://stellar.expert/explorer/testnet/tx/1ff84a7e53bcc7ae089bb12a30d249607f0c3d08b9aad740efdb52fe831a13b8) |
 
-Circle attested the three transfers to Arc for the right address and amount. **Not shown yet:** a payment arriving from Arc, and the last step of a refund on Arc. The money in these orders was paid on Stellar.
+The money in these orders was paid on Stellar. Circle attested the three transfers to Arc for the right address and amount, and we haven't submitted their last step on Arc.
+
+### From Arc and back
+
+One order of 5 USDC, on 2026-12-26. The buyer paid on Arc testnet, the seller never accepted, and all 5 USDC went back to the same Arc wallet, `0x109b57C75bEc0Ff7d8B8De287d4F9C3df5D69F64`.
+
+| What happened | Chain | Transaction |
+| --- | --- | --- |
+| Terms registered | Stellar | [`b4ae577b`](https://stellar.expert/explorer/testnet/tx/b4ae577bede787670c04773d663d46f20d9c7c996132fb85196b97896f83ece5) |
+| Buyer burns 5 USDC | Arc | [`0x39eeaad0`](https://explorer.testnet.arc.io/tx/0x39eeaad021acba9213211418531fca6443f1beb9b6b002f4c3d5a81ad71cd02e) |
+| It arrives and opens the order, 28 seconds later | Stellar | [`06432a82`](https://stellar.expert/explorer/testnet/tx/06432a82f1342f35d346b20d37f3483968788bbbac333ee4823e69f04d1c3fd6) |
+| `reclaim`, after the accept deadline | Stellar | [`380aff72`](https://stellar.expert/explorer/testnet/tx/380aff72c1ae163ebd99916e54ff149f957d70d6ba64876a7dc0c86de99a27ba) |
+| 5 USDC is minted to the buyer | Arc | [`0x1be19288`](https://explorer.testnet.arc.io/tx/0x1be19288f3b51a23fa72b2d4367c0091297724e19db86188e75538d2169d62f4) |
+
+Every step was run from a script. The last one doesn't happen by itself: someone has to submit Circle's message on Arc.
 
 ## Build and test
 
