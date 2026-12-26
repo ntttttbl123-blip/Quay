@@ -913,8 +913,7 @@ prepared ──> submitted ──> confirmed
 
 ## Protected payments
 
-> **Partly implemented and off by default.** The seller record routes, order webhooks and rate limits
-> exist. No route that prepares or submits a protected payment call exists yet.
+> **Off by default.** On for the testnet API, off on mainnet. The contract is not audited.
 
 Behind `PROTECTED_PAYMENTS_ENABLED` (web: `NEXT_PUBLIC_PROTECTED_PAYMENTS_ENABLED`), off by default.
 

@@ -10,7 +10,8 @@ the Quay widget. No build step.
 3. Serve the folder: `npx serve examples/protected-shop`, or
    `python3 -m http.server -d examples/protected-shop`.
 
-## Protected payments are not usable yet
+## Protected links work on testnet only
 
-They are off by default, and a protected link cannot be created yet (issue #680). Until then the
-second button works only with a normal link id, so do not present it to real buyers as protected.
+Create the second link with protection turned on, in the
+[testnet dashboard](https://quay-test.vercel.app/dashboard). Protected payments are off on mainnet, and
+the contract is not audited.

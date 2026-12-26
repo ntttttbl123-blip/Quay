@@ -1,8 +1,8 @@
 # Protected payments: merchant guide
 
-> **Not available yet.** Protected payments are behind `PROTECTED_PAYMENTS_ENABLED`, which is off.
-> This guide describes the planned behaviour. On mainnet each order will be capped at 50 USDC,
-> and the contract is **not audited**.
+> **Testnet only.** You can try this with test money at [quay-test.vercel.app](https://quay-test.vercel.app).
+> It is off on mainnet. The contract is **not audited**, and if it goes to mainnet the plan is a limit
+> of 50 USDC per order.
 
 With a protected payment the buyer's USDC is held by a contract, not by you and not by Quay, until
 you accept the order and the buyer confirms or the release window passes.
