@@ -149,14 +149,23 @@ show who did what.
 [`CAZYU2RW…XLUO4F`](https://stellar.expert/explorer/testnet/contract/CAZYU2RWUUJ24US3JKYB2WUHL7YVMAAFKJVEBINQ7A2X3QSFHPXLUO4F).
 **The Quay site doesn't use it yet.** It adds two things:
 
-- **Refunds go back to the buyer's own chain** through Circle's CCTP. On testnet, Circle attested three
-  refunds addressed to an Arc wallet.
+- **The buyer pays from their own chain, and refunds go back there,** through Circle's CCTP. The money
+  is protected from the moment it reaches Stellar.
 - **An optional referee,** agreed before payment, who can only split the money between that buyer and
   that seller, and only after the buyer asks.
 
-Not shown yet: a payment arriving from Arc, and the last step of a refund landing there. Cross-chain
-arrival uses the contract from [Xebra](https://github.com/determined-001/xebra), a separate project
-by the same maintainer.
+On 2026-12-26 one 5 USDC order made the whole trip on testnet. The seller never accepted it:
+
+| Step | Chain | Transaction |
+| --- | --- | --- |
+| The buyer sends 5 USDC | Arc | [`0x39eeaad0…`](https://explorer.testnet.arc.io/tx/0x39eeaad021acba9213211418531fca6443f1beb9b6b002f4c3d5a81ad71cd02e) |
+| It arrives in the contract, held for the buyer | Stellar | [`06432a82…`](https://stellar.expert/explorer/testnet/tx/06432a82f1342f35d346b20d37f3483968788bbbac333ee4823e69f04d1c3fd6) |
+| After the accept deadline, the refund is sent | Stellar | [`380aff72…`](https://stellar.expert/explorer/testnet/tx/380aff72c1ae163ebd99916e54ff149f957d70d6ba64876a7dc0c86de99a27ba) |
+| All 5 USDC lands in the wallet that paid | Arc | [`0x1be19288…`](https://explorer.testnet.arc.io/tx/0x1be19288f3b51a23fa72b2d4367c0091297724e19db86188e75538d2169d62f4) |
+
+These steps were run from scripts, and the last one was submitted by hand. Arrival on Stellar uses the
+contract from [Xebra](https://github.com/determined-001/xebra), a separate project by the same
+maintainer.
 
 ## Proof on the ledger
 
