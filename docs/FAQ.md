@@ -4,36 +4,30 @@ Short answers, each with a link to the code or document behind it, so you can
 check the claim instead of trusting it. Evidence links name the symbol to
 look for rather than a line range, so they do not drift.
 
-> **Status, plainly:** direct (non-protected) payments are what Quay runs
-> today. The protected-payment contract (`quay-protect`) is **not in this
-> repository yet** — there is no `contracts/` tree to link to, and the
-> mainnet guide says the Soroban RPC variable "is not read yet; it arrives
-> with the protected-payment work"
-> ([mainnet guide: "Soroban RPC"](MAINNET.md#soroban-rpc),
-> [decision 0002](decisions/0002-mainnet-soroban-rpc.md)). So the answers
-> below about money *held* by the contract state the design rules the
-> contract must satisfy, and say so; when the contract source lands, those
-> answers must be re-checked against it function by function before anyone
-> relies on them.
+> **Status:** direct payments run on mainnet. Protected payments, where the
+> [`quay-protect`](../contracts/quay-protect) contract holds the money, run on
+> **testnet only**, and the contract is **not audited**. The answers about held
+> money below were checked against its source.
 
 ## Who can move my money while it is held?
 
-One answer per party, for money held by the contract by design:
+One answer per party, for money held by the contract:
 
-- **Buyer:** can send the money back to the paying address through the
-  contract's return paths (`refund` / `reclaim`), never to an address
-  chosen at call time.
-- **Seller:** can accept an order, after which the money can be paid out
-  to the seller via `confirm` or `release` and cannot be redirected
-  anywhere else.
+- **Buyer:** can take the money back if the seller has not accepted by the
+  deadline ([`reclaim`](../contracts/quay-protect/src/reclaim.rs)), and can
+  send it to the seller after accept
+  ([`confirm`](../contracts/quay-protect/src/confirm.rs)).
+- **Seller:** can accept an order, then collect once the buyer confirms or
+  the release window ends. Can refund all or part of it to the wallet that
+  paid ([`refund`](../contracts/quay-protect/src/refund.rs)).
 - **Quay:** cannot move it, because Quay's API only builds unsigned
   transactions ([decision 0002](decisions/0002-mainnet-soroban-rpc.md))
   and no server-held key signs a payment
   ([`scripts/check-no-server-signing.mjs`](../scripts/check-no-server-signing.mjs),
   [README: "Custody model"](../README.md#custody-model)).
-- **The contract deployer:** cannot move it, because by design there is
-  no admin, owner, upgrade, pause, sweep or arbitrary-transfer function
-  and config is set once in `__constructor` and cannot change.
+- **The contract deployer:** cannot move it. There is no admin, owner,
+  upgrade, pause or sweep function, and the settings are set once in
+  `__constructor` ([review checklist](security/quay-protect-no-key.md)).
 - **Anyone else:** cannot take it, because although anyone may call
   `reclaim` or `release` (see "What if Quay disappears?" below), the
   money still goes only to the paying address or the seller, never to
@@ -41,16 +35,12 @@ One answer per party, for money held by the contract by design:
 
 ## Can Quay change the contract?
 
-No: by design there is no upgrade function, so a fix means deploying a new
-contract ID, and old orders stay under the old rules. The review checklist
-(9.18) and the contract-surface CI guard (8.35) that are meant to police
-this are **not in this repository yet**, so there is nothing merged to link
-for them; the closest merged equivalents are the existing CI guards and
-review triggers in
-[`scripts/check-no-server-signing.mjs`](../scripts/check-no-server-signing.mjs)
-and the [threat model](THREAT-MODEL.md#review-triggers-and-open-work).
-Until the contract source and those two guards land, "Quay cannot change
-the contract" is a design rule, not a checked fact.
+No. The contract has no upgrade function, so a fix means deploying a new
+contract, and old orders stay under the old rules. CI fails if an upgrade,
+admin or other unexpected function is added
+([`scripts/check-contract-surface.mjs`](../scripts/check-contract-surface.mjs)),
+and the [review checklist](security/quay-protect-no-key.md) shows the evidence.
+A second reviewer has not signed the checklist off yet.
 
 ## Can Quay sign for me?
 
@@ -66,14 +56,10 @@ fails CI if a signing path appears under `apps/api/src` or
 
 ## What if Quay disappears?
 
-By design, held money does not need Quay: anyone can call `reclaim` or
-`release` directly on the contract, and the money goes to the paying
-address or the seller as the order's state dictates. The buyer guide with
-the CLI example for doing this (7.44) is **not in this repository yet**, so
-there is no merged example to link and this page will not invent commands
-for a contract that has not landed. What exists today is the decision
-record explaining that protected payments are built as unsigned calls
-anyone can submit ([decision 0002](decisions/0002-mainnet-soroban-rpc.md)).
+Held money does not need Quay. After the deadline, anyone can call `reclaim`
+or `release` directly on the contract, and the money goes to the wallet that
+paid or to the seller. The
+[buyer guide](BUYER-PROTECTED-PAYMENTS.md#common-questions) has the command.
 For direct payments there is nothing to recover: the money is already in
 the seller's wallet (see below).
 
@@ -82,35 +68,32 @@ the seller's wallet (see below).
 There is no arbiter in v1. Nobody at Quay can decide the dispute, and
 nobody at Quay can move the held money to either side
 ([`scripts/check-no-server-signing.mjs`](../scripts/check-no-server-signing.mjs),
-[README: "Custody model"](../README.md#custody-model)). The buyer can use
-the contract's return paths (`refund` / `reclaim`) where the order's state
-allows them, and cannot force a return once the money has been released to
-the seller after accept. If the seller will not refund and no return path
-is open, Quay cannot fix that for you.
+[README: "Custody model"](../README.md#custody-model)). Before the seller
+accepts, the buyer can wait for the deadline and take the money back. **After
+the seller accepts, only the seller can refund it,** and they can collect it
+when the release window ends. If they will not refund, Quay cannot fix that
+for you.
 
 ## Is it audited?
 
-No. The protected-payment contract has not been audited, and it is not in
-this repository yet. The design caps the mainnet contract at 50 USDC per
-payment, but the deploy record that would prove the cap on a deployed
-contract (9.24) does not exist yet, so there is nothing merged to link for
-it. What exists is a code-level [threat model](THREAT-MODEL.md) for the
-current seller-signed flow — which says of itself that it is "not an
-assurance" — and the [security policy](../SECURITY.md) for reporting
-problems.
+No. The authors reviewed the contract, and nobody independent has. It is on
+testnet only; the plan for mainnet is a limit of 50 USDC per payment. There is
+a [threat model](THREAT-MODEL.md#protected-payments-quay-protect), and the
+[security policy](../SECURITY.md) says how to report a problem.
 
 ## Where can I check all this?
 
 Start with the [README custody table](../README.md#custody-model), which
 lists every key the server holds with a link to the code for each row, and
-the mainnet transaction linked at the top of the
-[README](../README.md), which shows a buyer's wallet paying a seller's
+the mainnet transaction linked in the
+[README](../README.md#what-is-live-where), which shows a buyer's wallet paying a seller's
 wallet directly. Then read
 [`scripts/check-no-server-signing.mjs`](../scripts/check-no-server-signing.mjs)
 for the no-server-signing guard and the [threat model](THREAT-MODEL.md),
-whose evidence links name the symbol behind each claim. The README proof
-table (7.41) and the seller record method (7.50) are **not in this
-repository yet**, so they are not linked here.
+whose evidence links name the symbol behind each claim. For protected
+payments, the README lists a [testnet transaction for every
+action](../README.md#proof-on-the-ledger), and the
+[seller record page](SELLER-RECORD.md) says how each number is counted.
 
 ## Direct payments: where does the money go?
 
@@ -137,9 +120,7 @@ passes and a wallet-signed refund has been checked by hand
 
 ## When money can wait, or be lost
 
-Three cases, stated plainly. These are protected-payment cases, so they
-apply once the contract exists; they are written down now so nobody learns
-them after paying.
+Three cases, all for protected payments. Read them before you pay.
 
 1. If the buyer's USDC trustline is removed or frozen, `refund` and
    `reclaim` fail until the buyer can receive USDC again.

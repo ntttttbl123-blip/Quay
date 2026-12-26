@@ -111,7 +111,8 @@ Revisit this model whenever an adapter, JWT validator, anchor URL parser, sessio
 
 ## Protected payments (`quay-protect`)
 
-> **Draft note:** Many symbols referenced below are tracked in open issues (linked by number) until `contracts/quay-protect/` and the watcher PRs merge on `dev`.
+> The contract, the watcher and the API routes are merged and run on testnet. This section covers
+> `quay-protect` only, not `quay-protect-v2`.
 
 ### Assets and authority
 

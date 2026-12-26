@@ -531,11 +531,10 @@ already funded, pass `REFUND_PROBE_BUYER_SECRET` and
 ### Protected payments go-live rule
 
 `PROTECTED_PAYMENTS_ENABLED` (API) and `NEXT_PUBLIC_PROTECTED_PAYMENTS_ENABLED`
-(web) stay **off** (`false`) on **every** deployment — including testnet staging,
-because the nightly probe (`#750` / `8.41`) starts its own API process with the
-flag on.
+(web) stay **off** (`false`) on mainnet. They have been on for the testnet API since
+2026-12-24, with test money, so the feature can be tried.
 
-A maintainer may flip the flag for a network **only when every gate below holds**,
+A maintainer may turn the flag on for mainnet **only when every gate below holds**,
 and **must flip both the API and web flags in the same deploy**:
 
 - [ ] API end-to-end test on testnet passes (`#699` / `4.94`)

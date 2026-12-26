@@ -68,7 +68,7 @@ graph LR
   `WatcherLoop`, then Hono routes call `LinkService`. This is the *only* place all three
   ports get instantiated together — which is exactly why reading it feels like reading the
   whole system, and exactly why this doc exists so you don't have to.
-- **`packages/soroban`** (`@checkout/soroban`) — generated TypeScript bindings for `quay-protect`, an event reader and an order reader. Transaction builders are planned (`#642`).
+- **`packages/soroban`** (`@checkout/soroban`) — generated TypeScript bindings for `quay-protect`, a client that builds unsigned calls, an event reader and an order reader.
 - **`quay-protect` contract** (`contracts/quay-protect/`, deployed on testnet, not audited) — immutable, admin-free Soroban contract holding protected USDC payments until seller accept, refund, reclaim, confirm, or release.
 - **`apps/web`** — depends only on `@checkout/core` (for shared types) and the API's HTTP
   surface (`lib/api.ts`). It never touches `packages/stellar` or `packages/offramp` — the
@@ -323,7 +323,7 @@ prefers SEP-6), while `status()` follows the job (a SEP-24 job id carries a `#se
 
 ### 5. Protected payment
 
-The contract, the event watcher and the read side exist. The prepare and submit steps below are planned: the API has no route for them yet.
+The API routes are in [`apps/api/src/routes/protected.ts`](../apps/api/src/routes/protected.ts), behind `PROTECTED_PAYMENTS_ENABLED`. They are on for testnet and off on mainnet.
 
 Quay never signs a protected payment call: the API builds and simulates an unsigned Soroban transaction, and the buyer's or seller's wallet signs it directly.
 

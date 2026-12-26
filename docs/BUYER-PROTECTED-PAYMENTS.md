@@ -1,12 +1,12 @@
 # Protected payments: a guide for buyers
 
-> **Status:** Protected payments are currently **turned off on every deployment** (`PROTECTED_PAYMENTS_ENABLED` defaults to off) while end-to-end testing completes. When enabled on mainnet, the contract will carry a **50 USDC per-payment cap** and remain labeled **not yet audited** until an independent audit finishes.
+> **Status:** protected payments run on **Stellar testnet only**, with test money, at [quay-test.vercel.app](https://quay-test.vercel.app). They are off on mainnet. The contract is **not audited**. If it goes to mainnet, the plan is a **50 USDC limit per payment**.
 
 ---
 
 ## Where your money is
 
-When you pay a protected link, your USDC goes into a public contract on Stellar — not to the seller and not to Quay. Nobody at Quay can move, borrow, or redirect it; once the testnet and mainnet contract records land in the README proof table, you will be able to verify the contract directly on [StellarExpert](https://stellar.expert/explorer/testnet) without asking anyone.
+When you pay a protected link, your USDC goes into a public contract on Stellar — not to the seller and not to Quay. Nobody at Quay can move, borrow, or redirect it; you can check [the testnet contract on StellarExpert](https://stellar.expert/explorer/testnet/contract/CCJ7XUJWIJT6EV4OI67PFJKDIENBJB4WN3QVEHIHKRZQTWWOFACORFYF) without asking anyone.
 
 ## The timeline
 
@@ -21,7 +21,7 @@ When you pay a protected link, your USDC goes into a public contract on Stellar 
 
 1. Open the **receipt link** you saved after paying.
 2. Wait until the **accept deadline** has passed.
-3. Press the **Reclaim** button on the receipt page.
+3. Press **Take back** on the payment page, or open it from the receipt.
 4. Sign the transaction in your wallet (for example [Freighter](https://www.freighter.app/)).
 
 You need a small amount of **XLM** in your wallet to pay the Stellar network fee. The refund always goes back to the wallet address that originally paid — even if someone else clicks reclaim for you.
@@ -61,11 +61,11 @@ There are three edge cases to understand before paying a protected link:
 No. The contract has no admin key, no upgrade path, no pause button, and no sweep function. Funds can leave only to the seller after acceptance, or back to the wallet that paid.
 
 **What if Quay's website is down?**  
-Because the contract lives on the public Stellar network, anyone can call `reclaim` directly after the accept deadline without using Quay's website. Using the [Stellar CLI](https://developers.stellar.org/docs/tools/cli/stellar-cli) (template for testnet; replace `<contract>` and `<order_id>` once the testnet deployment record is published):
+Because the contract lives on the public Stellar network, anyone can call `reclaim` directly after the accept deadline without using Quay's website. Using the [Stellar CLI](https://developers.stellar.org/docs/tools/cli/stellar-cli) (replace `<your-account>` and `<hex>`, the order id on your receipt):
 
 ```bash
 stellar contract invoke \
-  --id <contract> \
+  --id CCJ7XUJWIJT6EV4OI67PFJKDIENBJB4WN3QVEHIHKRZQTWWOFACORFYF \
   --source <your-account> \
   --network testnet \
   -- reclaim \
